@@ -27,27 +27,25 @@ cleanup() {
 trap cleanup EXIT
 
 ensure_dependencies() {
-  local pkg_mgr=""
-  if command -v apt-get >/dev/null 2>&1; then
-    pkg_mgr="apt"
-  elif command -v dnf >/dev/null 2>&1; then
-    pkg_mgr="dnf"
-  elif command -v yum >/dev/null 2>&1; then
-    pkg_mgr="yum"
-  elif command -v pacman >/dev/null 2>&1; then
-    pkg_mgr="pacman"
+  if [[ ! -r /etc/os-release ]] || ! grep -qE '^ID=ubuntu$|^ID_LIKE=.*\bubuntu\b' /etc/os-release; then
+    echo "Error: This script only supports Ubuntu systems." >&2
+    return 1
   fi
+
+  if ! command -v apt-get >/dev/null 2>&1; then
+    echo "Error: apt-get is not available." >&2
+    return 1
+  fi
+
+  local apt_updated=0
 
   install_pkg() {
     local pkg="$1"
-    if [[ -z "${pkg_mgr}" ]]; then
-      return 1
+    if [[ "${apt_updated}" -eq 0 ]]; then
+      sudo apt-get update -qq || return 1
+      apt_updated=1
     fi
-    case "${pkg_mgr}" in
-    apt)
-      sudo apt-get update -qq && sudo apt-get install -y -qq "${pkg}"
-      ;;
-    esac
+    DEBIAN_FRONTEND=noninteractive sudo apt-get install -y -qq "${pkg}"
   }
 
   if [[ "${NON_INTERACTIVE_MODE:-0}" -ne 1 ]]; then
@@ -66,14 +64,7 @@ ensure_dependencies() {
     elif python3 -m pip --version >/dev/null 2>&1; then
       python3 -m pip install --quiet numpy pyyaml
     else
-      case "${pkg_mgr}" in
-      apt) install_pkg "python3-numpy python3-yaml" ;;
-      dnf | yum) install_pkg "python3-numpy python3-yaml" ;;
-      pacman) install_pkg "python3-numpy python3-yaml" ;;
-      *)
-        return 1
-        ;;
-      esac
+      install_pkg "python3-numpy python3-yaml"
     fi
   fi
 }
