@@ -47,15 +47,6 @@ ensure_dependencies() {
     apt)
       sudo apt-get update -qq && sudo apt-get install -y -qq "${pkg}"
       ;;
-    dnf)
-      sudo dnf install -y -q "${pkg}"
-      ;;
-    yum)
-      sudo yum install -y -q "${pkg}"
-      ;;
-    pacman)
-      sudo pacman -Sy --noconfirm "${pkg}"
-      ;;
     esac
   }
 
