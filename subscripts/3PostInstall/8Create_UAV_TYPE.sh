@@ -255,7 +255,7 @@ main() {
   fi
 
   mkdir -p "${WORK_DIR}"
-  local generated_output="${WORK_DIR}/output.yaml"
+  local generated_output="${WORK_DIR}/platform.yaml"
 
   rm -f "${generated_output}" "${WORK_DIR}/tmp.yaml"
 
