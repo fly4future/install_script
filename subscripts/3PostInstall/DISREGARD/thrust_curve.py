@@ -107,12 +107,12 @@ else:
         outfile.write('# n_motors - number of motors on the UAV\n\n')
         yaml.dump(data, outfile, default_style=None, default_flow_style=False)
 
-with open('tmp.yaml', 'r') as infile, open('output.yaml', 'w') as outfile:
+with open('tmp.yaml', 'r') as infile, open('platform.yaml', 'w') as outfile:
     content = infile.read()
     content = content.replace("'", "")
     outfile.write(content)
 
 os.remove("tmp.yaml")
 
-if not os.path.isfile("output.yaml"):
+if not os.path.isfile("platform.yaml"):
     sys.exit(1)
