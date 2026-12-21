@@ -17,6 +17,11 @@ CHOICES=(
 )
 
 
+if [ ! -f /opt/ros/jazzy/setup.bash ]; then
+  echo "ROS 2 Jazzy is not installed on the host (/opt/ros/jazzy). Install it first, the workspace can not be built without it."
+  exit 1
+fi
+
 WORKSPACE_NAME=$(whiptail --inputbox "What should be your workspace name?" 0 0 "workspace" --title "ROS2 workspace setup" --cancel-button "Cancel"  3>&1 1>&2 2>&3)
 
 ret_val=$?

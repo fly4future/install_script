@@ -87,10 +87,10 @@ choose_distribution_board() {
 
 configure_connected_devices() {
   # List devices that the user might be interested in adding udev rules for
-  devices=$(ls /dev | grep -e ttyUSB -e ttyACM -e ttyTHS)
+  devices=$(ls /dev | grep -e ttyUSB -e ttyACM -e ttyTHS -e ttyAMA)
 
   if [ -z "$devices" ]; then
-    msg_box "No devices matching the ttyUSBx, ttyACMx, or ttyTHS pattern found."
+    msg_box "No devices matching the ttyUSBx, ttyACMx, ttyTHSx or ttyAMAx pattern found."
     exit 1
   fi
 
@@ -191,8 +191,7 @@ if [ $ret_val -eq 0 ]; then
   choose_distribution_board
 fi
 
-# Ask if the user wants to add rules for connected devices (ttyUSBx, ttyACMx, ttyTHSx)
-yesno_def_yes "Do you want to add rules for connected devices (ttyUSBx, ttyACMx, ttyTHSx)?"
+yesno_def_yes "Do you want to add rules for connected devices (ttyUSBx, ttyACMx, ttyTHSx, ttyAMAx)?"
 ret_val=$?
 
 if [ $ret_val -eq 0 ]; then

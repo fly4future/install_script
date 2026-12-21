@@ -8,6 +8,20 @@ NETPLAN_DIR="/etc/netplan"
 REVERT_UNIT="install-script-network-revert"
 REVERT_TIMEOUT=120
 
+# Installs only what is missing, so that the network scripts also work offline.
+# systemd-resolved is a separate package only on Debian 12 / Ubuntu 22.10 and newer, on Ubuntu 22.04 (Jetson) it is part of systemd.
+install_network_dependencies() {
+  local packages=()
+
+  [ -x /usr/sbin/netplan ] || packages+=(netplan.io) # /usr/sbin is not in the PATH of normal users on Raspberry Pi OS
+  systemctl list-unit-files systemd-resolved.service 2>/dev/null | grep -q '^systemd-resolved' || packages+=(systemd-resolved)
+
+  if [ "${#packages[@]}" -gt 0 ]; then
+    echo "Installing ${packages[*]} ..."
+    sudo apt-get update && sudo apt-get install -y "${packages[@]}"
+  fi
+}
+
 use_systemd_networkd() {
   sudo systemctl unmask systemd-networkd.socket systemd-networkd systemd-resolved
   sudo systemctl enable --now systemd-networkd systemd-resolved

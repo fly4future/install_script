@@ -4,6 +4,11 @@ set -euo pipefail
 
 script_dir="$(dirname "$(realpath "$0")")"
 
+IS_RASPBERRY_PI=false
+if grep -q "Raspberry Pi" /proc/device-tree/model >/dev/null 2>&1; then
+    IS_RASPBERRY_PI=true
+fi
+
 function disable_hibernation() {
     echo "Disabling hibernation"
     sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
@@ -20,7 +25,8 @@ function disable_wlan0_power_saving() {
         echo "Disabling power saving mode on wlan0 interface"
 
         # Check if the "iw" command is available, if not install it.
-        if ! command -v iw &>/dev/null; then
+        # On Raspberry Pi OS /usr/sbin is not in the PATH of normal users, so we check entire path
+        if [ ! -x /usr/sbin/iw ]; then
             echo "iw command not found. Installing it."
             sudo apt-get install -y iw
         fi
@@ -38,6 +44,11 @@ function disable_wlan0_power_saving() {
 }
 
 function set_power_mode() {
+    if [ "$IS_RASPBERRY_PI" = true ]; then
+        echo "Raspberry Pi has no power profiles, skipping"
+        return 0
+    fi
+
 
     # Most times the power modes available are "performance", "balanced" and "power-saver",
     # but sometimes some are missing (for example on Jetsons only power-saver" and "balanced" are available)
@@ -55,7 +66,11 @@ function set_power_mode() {
 }
 
 function disable_screen_dimming(){
-    gsettings set org.gnome.desktop.session idle-delay 0
+    if [ "$IS_RASPBERRY_PI" = true ] && command -v raspi-config &>/dev/null; then
+        sudo raspi-config nonint do_blanking 1
+    else
+        gsettings set org.gnome.desktop.session idle-delay 0
+    fi
 }
 
 function set_jetson_power_mode() {

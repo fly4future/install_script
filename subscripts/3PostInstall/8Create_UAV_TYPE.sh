@@ -27,8 +27,8 @@ cleanup() {
 trap cleanup EXIT
 
 ensure_dependencies() {
-  if [[ ! -r /etc/os-release ]] || ! grep -qE '^ID=ubuntu$|^ID_LIKE=.*\bubuntu\b' /etc/os-release; then
-    echo "Error: This script only supports Ubuntu systems." >&2
+  if [[ ! -r /etc/os-release ]] || ! grep -qE '^ID=(ubuntu|debian)$|^ID_LIKE=.*\b(ubuntu|debian)\b' /etc/os-release; then
+    echo "Error: This script only supports Ubuntu and Debian (e.g. Raspberry Pi OS) systems." >&2
     return 1
   fi
 
@@ -58,14 +58,10 @@ ensure_dependencies() {
     install_pkg "python3"
   fi
 
+  # From apt, pip refuses to install into the system python on Ubuntu 24.04 and Debian 12
   if ! python3 -c "import numpy, yaml" >/dev/null 2>&1; then
-    if command -v pip3 >/dev/null 2>&1; then
-      pip3 install --quiet numpy pyyaml
-    elif python3 -m pip --version >/dev/null 2>&1; then
-      python3 -m pip install --quiet numpy pyyaml
-    else
-      install_pkg "python3-numpy python3-yaml"
-    fi
+    install_pkg "python3-numpy"
+    install_pkg "python3-yaml"
   fi
 }
 

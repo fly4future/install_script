@@ -57,8 +57,13 @@ match_network_configs_by_mac() {
 	done
 }
 
+# Raspberry Pi OS disables the predictable names by masking the udev .link files
+names_disabled_by_link_files() {
+	[ "$(readlink -f /etc/systemd/network/99-default.link)" = "/dev/null" ] && [ "$(readlink -f /etc/systemd/network/73-usb-net-by-mac.link)" = "/dev/null" ]
+}
+
 # Skip if already disabled
-if grep -qw 'net.ifnames=0' /proc/cmdline && grep -qw 'biosdevname=0' /proc/cmdline; then
+if { grep -qw 'net.ifnames=0' /proc/cmdline && grep -qw 'biosdevname=0' /proc/cmdline; } || names_disabled_by_link_files; then
 	if [[ "${NON_INTERACTIVE_MODE:-0}" -ne 1 ]]; then
 		whiptail --title "Fix network interface names" --msgbox "Option 'Predictable network interface names' is already disabled!" 0 0
 	else
@@ -93,9 +98,20 @@ elif [[ -f /boot/extlinux/extlinux.conf ]]; then
 	else
 		sudo sed -i '/^[[:space:]]*APPEND / s/$/ biosdevname=0/' /boot/extlinux/extlinux.conf
 	fi
+elif [[ -f /boot/firmware/cmdline.txt || -f /boot/cmdline.txt ]]; then
+	# Device is a Raspberry Pi, the kernel command line is the only line of cmdline.txt
+	cmdline_file=/boot/firmware/cmdline.txt
+	[[ -f "$cmdline_file" ]] || cmdline_file=/boot/cmdline.txt
+
+	if ! grep -qw 'net\.ifnames=0' "$cmdline_file"; then
+		sudo sed -i '1 s/[[:space:]]*$/ net.ifnames=0/' "$cmdline_file"
+	fi
+	if ! grep -qw 'biosdevname=0' "$cmdline_file"; then
+		sudo sed -i '1 s/[[:space:]]*$/ biosdevname=0/' "$cmdline_file"
+	fi
 else
 	echo "Could not find a supported bootloader config."
-	echo "Expected /etc/default/grub or /boot/extlinux/extlinux.conf"
+	echo "Expected /etc/default/grub, /boot/extlinux/extlinux.conf or /boot/firmware/cmdline.txt"
 	exit 1
 fi
 

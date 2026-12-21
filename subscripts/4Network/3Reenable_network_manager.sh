@@ -16,6 +16,8 @@ elif [ $ret_val -ne 1 ]; then
   exit 1
 fi
 
+install_network_dependencies
+
 echo "Backing up current network configuration ..."
 prepare_revert
 

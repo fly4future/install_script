@@ -2,6 +2,12 @@
 
 set -euo pipefail
 
+# ROS 2 Jazzy and the MRS packages are only built for Ubuntu 24.04
+if [ "$(. /etc/os-release && echo "${UBUNTU_CODENAME:-}")" != "noble" ]; then
+  echo "ROS 2 Jazzy can be installed on the host only on Ubuntu 24.04. On other systems use ROS in Docker."
+  exit 1
+fi
+
 OPTIONS=(
   1 "Use stable ppa (recommended)"
   2 "Use unstable ppa"

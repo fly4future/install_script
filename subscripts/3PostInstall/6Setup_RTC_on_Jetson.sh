@@ -4,6 +4,12 @@ set -euo pipefail
 
 script_dir="$(dirname "$(realpath "$0")")"
 
+# The Raspberry Pi 5 RTC needs no additional RTC setup
+if grep -q "Raspberry Pi 5" /proc/device-tree/model >/dev/null 2>&1; then
+    echo "The Raspberry Pi 5 RTC is used automatically, nothing to set up."
+    exit 0
+fi
+
 # Check if we're running on an NVIDIA Jetson device.
 if ! grep -q "NVIDIA Jetson" /proc/device-tree/model >/dev/null 2>&1; then
     echo "ERROR: This script is intended to run on NVIDIA Jetson devices only."

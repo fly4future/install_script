@@ -679,13 +679,6 @@ validate_basic_config() {
   return 0
 }
 
-install_netplan_if_missing() {
-  if ! command -v netplan >/dev/null 2>&1; then
-    echo "Netplan not found, installing..."
-    sudo apt-get update && sudo apt-get install -y netplan.io
-  fi
-}
-
 detect_interfaces() {
   INTERFACES=()
 
@@ -808,7 +801,7 @@ non_interactive_mode() {
 }
 
 main() {
-  install_netplan_if_missing
+  install_network_dependencies || exit 1
 
   if [[ "${NON_INTERACTIVE_MODE:-0}" -ne 1 ]]; then
     interactive_mode
