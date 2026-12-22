@@ -626,8 +626,19 @@ generate_netplan() {
       {
         echo "      access-points:"
         echo "        \"${CFG_SSID[$int]}\":"
-        echo "          password: \"${CFG_PASSWORD[$int]}\""
       } >>"$FILENAME"
+
+      # The WiFi chip of the Raspberry Pi fails WPA3 (SAE) authentication, and netplan lets
+      # wpa_supplicant choose WPA3 on mixed WPA2/WPA3 networks such as f4f_robot: force WPA2
+      if grep -q "Raspberry Pi" /proc/device-tree/model 2>/dev/null; then
+        {
+          echo "          auth:"
+          echo "            key-management: psk"
+          echo "            password: \"${CFG_PASSWORD[$int]}\""
+        } >>"$FILENAME"
+      else
+        echo "          password: \"${CFG_PASSWORD[$int]}\"" >>"$FILENAME"
+      fi
     done
   fi
 }
